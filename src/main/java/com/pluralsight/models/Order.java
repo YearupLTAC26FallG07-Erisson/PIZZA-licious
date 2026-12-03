@@ -29,7 +29,7 @@ public class Order {
         return total;
     }
 
-    // Règ Paj 3: Si gen 0 pitza, kliyan an dwe gen omwen 1 bwason oswa garlic knots
+
     public boolean isValid() {
         return !items.isEmpty();
     }

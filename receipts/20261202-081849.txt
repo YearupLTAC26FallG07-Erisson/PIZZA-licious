@@ -1,0 +1,14 @@
+========================================
+            PIZZA-licious               
+Date: 2026-12-02 08:18:49
+========================================
+
+8" Regular Crust Pizza (Stuffed Crust) - $13.00
+   Toppings: Pepperoni, Chicken, Meatball, Goat Cheese, Feta, Basil, Onions, BBQ, Olive Oil
+8" Regular Crust Pizza - $9.25
+   Toppings: Bell Peppers, Spinach, Olives, Onions, Marinara, Mozzarella
+Medium Cola Drink - $2.50
+
+----------------------------------------
+TOTAL: $24.75
+========================================
