@@ -63,7 +63,7 @@ public class PizzaStoreUI {
 
             switch (choice) {
                 case 1:
-                    Pizza pizza = choosePizzaType();
+                    Pizza pizza = createPizza();
                     if (pizza != null) {
                         order.addItem(pizza);
                         console.print(Color.GREEN + "Pizza added to order!" + Color.RESET);
@@ -86,9 +86,8 @@ public class PizzaStoreUI {
                     if (!order.isValid()) {
                         console.print(Color.RED + "Cannot checkout! You must add at least one item." + Color.RESET);
                     } else {
-                        if (checkout(order)) {
-                            ordering = false;
-                        }
+                        checkout(order);
+                        ordering = false;
                     }
                     break;
                 case 0:
@@ -102,30 +101,26 @@ public class PizzaStoreUI {
         }
     }
 
-    private Pizza choosePizzaType() {
+    private Pizza createPizza() {
         console.print(Color.YELLOW + "\n--- ADD PIZZA ---" + Color.RESET);
         console.print("1) Build Custom Pizza");
         console.print("2) Margherita Signature Pizza (12\" Regular)");
         console.print("3) Veggie Signature Pizza (8\" Regular)");
         console.print("0) Back");
 
-        int choice = console.readInt("Choose an option: ");
-
-        switch (choice) {
-            case 1:
-                return createPizza();
+        int typeChoice = console.readInt("Choose an option: ");
+        switch (typeChoice) {
             case 2:
                 return new MargheritaPizza();
             case 3:
                 return new VeggiePizza();
+            case 1:
+                break;
             default:
                 return null;
         }
-    }
 
-    private Pizza createPizza() {
         console.print(Color.YELLOW + "\n--- BUILD YOUR PIZZA ---" + Color.RESET);
-
         console.print("Select Size:\n1) 8\" Personal ($8.50)\n2) 12\" Medium ($12.00)\n3) 16\" Large ($16.50)");
         int sizeChoice = console.readInt("Size: ");
         String size;
@@ -165,56 +160,80 @@ public class PizzaStoreUI {
         Pizza pizza = new Pizza(size, crust, stuffedCrust);
 
         String[] meats = {"Pepperoni", "Sausage", "Ham", "Bacon", "Chicken", "Meatball"};
-        addCategoryToppings(pizza, "MEATS", meats, "meat");
-
-        String[] cheeses = {"Mozzarella", "Parmesan", "Ricotta", "Goat Cheese", "Feta"};
-        addCategoryToppings(pizza, "CHEESES", cheeses, "cheese");
-
-        String[] regulars = {"Onions", "Mushrooms", "Bell Peppers", "Olives", "Tomatoes", "Spinach", "Basil", "Pineapple", "Anchovies"};
-        addCategoryToppings(pizza, "REGULAR TOPPINGS (Included)", regulars, "regular");
-
-        String[] sauces = {"Marinara", "Alfredo", "Pesto", "BBQ", "Buffalo", "Olive Oil", "Red Pepper (Side)", "Parmesan (Side)"};
-        addCategoryToppings(pizza, "SAUCES & SIDES (Included)", sauces, "sauce");
-
-        return pizza;
-    }
-
-    private void addCategoryToppings(Pizza pizza, String title, String[] options, String type) {
-        boolean adding = true;
-
-        while (adding) {
-            console.print(Color.CYAN + "\n--- SELECT " + title + " ---" + Color.RESET);
-            for (int i = 0; i < options.length; i++) {
-                console.print((i + 1) + ") " + options[i]);
+        boolean addingMeats = true;
+        while (addingMeats) {
+            console.print(Color.CYAN + "\n--- SELECT MEATS ---" + Color.RESET);
+            for (int i = 0; i < meats.length; i++) {
+                console.print((i + 1) + ") " + meats[i]);
             }
-            console.print("0) Done with " + title);
-
+            console.print("0) Done with Meats");
             int choice = console.readInt("Choose an option: ");
             if (choice == 0) {
-                adding = false;
-            } else if (choice >= 1 && choice <= options.length) {
-                String selected = options[choice - 1];
-                switch (type) {
-                    case "meat":
-                        boolean extraMeat = console.readString("Extra " + selected + "? (yes/no): ").equalsIgnoreCase("yes");
-                        pizza.addTopping(new MeatTopping(selected, extraMeat));
-                        break;
-                    case "cheese":
-                        boolean extraCheese = console.readString("Extra " + selected + "? (yes/no): ").equalsIgnoreCase("yes");
-                        pizza.addTopping(new CheeseTopping(selected, extraCheese));
-                        break;
-                    case "regular":
-                        pizza.addTopping(new RegularTopping(selected));
-                        break;
-                    default:
-                        pizza.addTopping(new SauceTopping(selected));
-                        break;
-                }
+                addingMeats = false;
+            } else if (choice >= 1 && choice <= meats.length) {
+                String selected = meats[choice - 1];
+                boolean extra = console.readString("Extra " + selected + "? (yes/no): ").equalsIgnoreCase("yes");
+                pizza.addTopping(new MeatTopping(selected, extra));
                 console.print(Color.GREEN + "Added " + selected + Color.RESET);
-            } else {
-                console.print(Color.RED + "Invalid choice." + Color.RESET);
             }
         }
+
+        String[] cheeses = {"Mozzarella", "Parmesan", "Ricotta", "Goat Cheese", "Feta"};
+        boolean addingCheeses = true;
+        while (addingCheeses) {
+            console.print(Color.CYAN + "\n--- SELECT CHEESES ---" + Color.RESET);
+            for (int i = 0; i < cheeses.length; i++) {
+                console.print((i + 1) + ") " + cheeses[i]);
+            }
+            console.print("0) Done with Cheeses");
+            int choice = console.readInt("Choose an option: ");
+            if (choice == 0) {
+                addingCheeses = false;
+            } else if (choice >= 1 && choice <= cheeses.length) {
+                String selected = cheeses[choice - 1];
+                boolean extra = console.readString("Extra " + selected + "? (yes/no): ").equalsIgnoreCase("yes");
+                pizza.addTopping(new CheeseTopping(selected, extra));
+                console.print(Color.GREEN + "Added " + selected + Color.RESET);
+            }
+        }
+
+        String[] regulars = {"Onions", "Mushrooms", "Bell Peppers", "Olives", "Tomatoes", "Spinach", "Basil", "Pineapple", "Anchovies"};
+        boolean addingRegulars = true;
+        while (addingRegulars) {
+            console.print(Color.CYAN + "\n--- SELECT REGULAR TOPPINGS (Included) ---" + Color.RESET);
+            for (int i = 0; i < regulars.length; i++) {
+                console.print((i + 1) + ") " + regulars[i]);
+            }
+            console.print("0) Done with Regular Toppings");
+            int choice = console.readInt("Choose an option: ");
+            if (choice == 0) {
+                addingRegulars = false;
+            } else if (choice >= 1 && choice <= regulars.length) {
+                String selected = regulars[choice - 1];
+                pizza.addTopping(new RegularTopping(selected));
+                console.print(Color.GREEN + "Added " + selected + Color.RESET);
+            }
+        }
+
+        String[] sauces = {"Marinara", "Alfredo", "Pesto", "BBQ", "Buffalo", "Olive Oil", "Red Pepper (Side)", "Parmesan (Side)"};
+        boolean addingSauces = true;
+        while (addingSauces) {
+            console.print(Color.CYAN + "\n--- SELECT SAUCES & SIDES (Included) ---" + Color.RESET);
+            for (int i = 0; i < sauces.length; i++) {
+                console.print((i + 1) + ") " + sauces[i]);
+            }
+            console.print("0) Done with Sauces & Sides");
+            int choice = console.readInt("Choose an option: ");
+            if (choice == 0) {
+                addingSauces = false;
+            } else if (choice >= 1 && choice <= sauces.length) {
+                String selected = sauces[choice - 1];
+                pizza.addTopping(new SauceTopping(selected));
+                console.print(Color.GREEN + "Added " + selected + Color.RESET);
+            }
+        }
+
+        return pizza;
     }
 
     private Drink createDrink() {
@@ -241,7 +260,7 @@ public class PizzaStoreUI {
         return new Drink(size, flavor);
     }
 
-    private boolean checkout(Order order) {
+    private void checkout(Order order) {
         console.print(Color.GREEN + "\n--- CHECKOUT ---" + Color.RESET);
         console.print(order.getReceiptDetails());
         console.print("1) Confirm Order (Save Receipt)");
@@ -252,10 +271,10 @@ public class PizzaStoreUI {
             case 1:
                 receiptFile.saveReceipt(order);
                 console.print(Color.GREEN + "Order confirmed! Returning to Home Screen..." + Color.RESET);
-                return true;
+                break;
             default:
                 console.print(Color.RED + "Order canceled. Returning to Home Screen..." + Color.RESET);
-                return true;
+                break;
         }
     }
 }

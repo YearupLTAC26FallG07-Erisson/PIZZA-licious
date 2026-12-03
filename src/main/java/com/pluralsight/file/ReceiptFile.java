@@ -9,10 +9,9 @@ import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 
 public class ReceiptFile {
-    private static final String FOLDER_PATH = "receipts";
 
     public void saveReceipt(Order order) {
-        File folder = new File(FOLDER_PATH);
+        File folder = new File("receipts");
         if (!folder.exists()) {
             folder.mkdirs();
         }
